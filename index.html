@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>mObywatel Full</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #000; 
+            --ios-card: #1C1C1E;
+            --moby-blue: #58A5FF; 
+            --moby-green: #2ecc71;
+            --dark-card: #171719;
+            --text-gray: #8E8E93;
+            --nav-bg: #111111;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        body { background: var(--bg-dark); color: #fff; }
+        .phone { width: 100%; max-width: 390px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+
+        .screen { display: none; flex-direction: column; min-height: 100vh; width: 100%; }
+        .active-screen { display: flex; }
+
+        /* --- LOGOWANIE --- */
+        #screen-login { background: url('tlo.png') center/cover; position: relative; }
+        .login-overlay { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.8)); display: flex; flex-direction: column; padding: 40px 24px; }
+        .login-header { display: flex; align-items: center; margin-bottom: 20px; }
+        .login-header img { width: 40px; margin-right: 12px; border-radius: 8px; }
+        .login-header span { font-size: 22px; font-weight: 700; }
+        .login-input-box { background: var(--ios-card); padding: 20px; border-radius: 20px; margin-top: 40px; }
+        .login-btn { width: 100%; background: var(--moby-blue); color: #000; padding: 18px; border-radius: 100px; border: none; font-size: 18px; font-weight: 700; margin-top: auto; cursor: pointer; }
+
+        /* --- LISTA DOKUMENTÓW --- */
+        .docs-header { display: flex; justify-content: space-between; align-items: center; padding: 40px 20px 10px; }
+        .docs-header img:first-child { width: 34px; border-radius: 8px; }
+        .docs-title { font-size: 34px; font-weight: 800; padding: 10px 20px; }
+        .doc-card-main { width: calc(100% - 32px); margin: 10px auto; border-radius: 24px; cursor: pointer; display: block; }
+
+        /* --- SZCZEGÓŁY DOWODU --- */
+        .detail-nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; color: #007AFF; font-weight: 600; font-size: 17px; }
+        .time-header { text-align: center; color: var(--text-gray); font-size: 12px; margin-bottom: 10px; }
+        
+        .m-card-blue { background: url('tlodowod.png') center/cover; padding: 20px; color: #000; display: flex; position: relative; min-height: 240px; border-radius: 24px 24px 0 0; width: calc(100% - 32px); margin: 0 auto; }
+        .photo-space { width: 105px; height: 135px; background: #fff; border-radius: 12px; overflow: hidden; }
+        .photo-space img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Dekoracje karty - flaga delikatnie niżej */
+        .card-decorations { position: absolute; bottom: 10px; left: 20px; width: 100px; }
+        .flag-img { width: 40px; margin-bottom: 5px; }
+        .rzecz-img { width: 100%; }
+
+        .card-info { flex: 1; padding-left: 15px; }
+        .card-info h2 { font-size: 17px; font-weight: 800; text-transform: uppercase; margin: 0; line-height: 1.2; }
+        .card-info p { font-size: 10px; color: #444; margin-bottom: 4px; font-weight: 600; }
+        .card-info .val { font-size: 14px; color: #000; margin-bottom: 6px; display: block; font-weight: 700; }
+
+        /* STATUS BAR - Rozmiar ustawiony na 1,7x */
+        .status-bar { width: calc(100% - 32px); margin: 0 auto 15px; display: flex; align-items: center; padding: 15px 20px; color: var(--moby-green); font-weight: 700; background: #171719; border-radius: 0 0 24px 24px; border-top: 1px solid #222; }
+        .status-bar img { width: 37px; height: 37px; margin-right: 12px; object-fit: contain; }
+        
+        /* IKONY AKCJI W KÓŁKU */
+        .icon-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 10px 16px; }
+        .icon-box { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 9px; font-weight: 600; }
+        .icon-circle { 
+            width: 54px; 
+            height: 54px; 
+            background: #1C1C1E; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 8px; 
+            overflow: hidden;
+        }
+        .icon-circle img { 
+            width: 28px; 
+            height: 28px; 
+            object-fit: contain; 
+        }
+
+        .info-card-group { background: var(--dark-card); margin: 0 16px 12px; border-radius: 20px; padding: 20px; }
+        .data-item { position: relative; }
+        .label { color: var(--text-gray); font-size: 12px; margin-bottom: 2px; display: block; }
+        .value { color: #fff; font-size: 18px; font-weight: 700; display: block; }
+        .divider { height: 1px; background: #2c2c2e; margin: 12px 0; }
+        .copy-btn { position: absolute; right: 0; top: 0; background: rgba(88, 165, 255, 0.15); color: var(--moby-blue); padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+
+        .tab-bar { 
+            background: var(--nav-bg); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 10px 0 24px; 
+            border-top: 0.5px solid #222; 
+            position: sticky; 
+            bottom: 0; 
+            width: 100%; 
+            z-index: 100;
+        }
+        .tab { text-align: center; text-decoration: none; flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .tab img { width: 36px; height: 36px; margin-bottom: 2px; object-fit: contain; }
+        .tab span { font-size: 10px; font-weight: 500; color: var(--text-gray); }
+        .tab.active span { color: var(--moby-blue); font-weight: 600; }
+
+        #extra-content { display: none; padding-top: 15px; margin-top: 15px; border-top: 1px solid #2c2c2e; }
+        .chevron { transition: transform 0.3s ease; }
+        .rotated { transform: rotate(180deg); }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+    
+    <div id="screen-login" class="screen active-screen">
+        <div class="login-overlay">
+            <div class="login-header"><img src="logo.png"><span>mObywatel</span></div>
+            <h1 style="font-size: 32px; font-weight: 800;">Dobry wieczór!</h1>
+            <div class="login-input-box">
+                <p style="color: var(--text-gray); font-size: 12px; margin-bottom: 8px;">Hasło</p>
+                <input type="password" value="********" style="width: 100%; background: #2C2C2E; border: none; padding: 14px; border-radius: 12px; color: #fff;">
+            </div>
+            <button class="login-btn" onclick="goTo('screen-docs')">Zaloguj się</button>
+            <div style="display: flex; justify-content: space-between; margin-top: 20px;"><img src="stopka.png" style="height: 24px;"><span style="color: var(--text-gray); font-size: 11px;">wersja 4.63.0</span></div>
+        </div>
+    </div>
+
+    <div id="screen-docs" class="screen">
+        <div class="docs-header"><img src="logo.png"><img src="ikonadzwonka.png" style="width:30px;"></div>
+        <h1 class="docs-title">Dokumenty</h1>
+        <img src="m-dowod.png" class="doc-card-main" onclick="goTo('screen-detail')">
+        <div style="flex: 1;"></div>
+        <nav class="tab-bar">
+            <a href="#" class="tab active"><img src="ikonadokumenty.png"><span>Dokumenty</span></a>
+            <a href="#" class="tab"><img src="ikonauslugi.png"><span>Usługi</span></a>
+            <a href="#" class="tab"><img src="ikonaqr.png"><span>Kod QR</span></a>
+            <a href="#" class="tab"><img src="ikonawiecej.png"><span>Więcej</span></a>
+        </nav>
+    </div>
+
+    <div id="screen-detail" class="screen">
+        <div class="detail-nav">
+            <span onclick="goTo('screen-docs')" style="cursor:pointer;">&lt; Wróć</span>
+            <span style="color:white; font-size:17px; font-weight:700;">mDowód</span>
+            <span>ⓘ</span>
+        </div>
+        <div class="time-header" id="current-time">Czas: --:--:-- --.--.----</div>
+
+        <div class="m-card-blue">
+            <div class="photo-space"><img src="dowodzdj.png"></div>
+            <div class="card-decorations">
+                <img src="flaga.gif" class="flag-img">
+                <img src="rzecz.png" class="rzecz-img">
+            </div>
+            <div class="card-info">
+                <h2>FILIP</h2><p>Imię (imiona)</p>
+                <h2 style="font-size:14px;">TARKOWSKI</h2><p>Nazwisko</p>
+                <span class="val">POLSKIE</span><p>Obywatelstwo</p>
+                <span class="val">10.01.2007</span><p>Data urodzenia</p>
+                <span class="val">07211002957</span><p>Numer PESEL</p>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <img src="dokumentwazny.png"> 
+            Dokument ważny
+        </div>
+
+        <div class="icon-section">
+            <div class="icon-box">
+                <div class="icon-circle"><img src="potwierdzdane.png"></div>
+                Potwierdź dane
+            </div>
+            <div class="icon-box">
+                <div class="icon-circle"><img src="danedowodu.png"></div>
+                Dane dowodu
+            </div>
+            <div class="icon-box">
+                <div class="icon-circle"><img src="zastrzezpesel.png"></div>
+                Zastrzeż PESEL
+            </div>
+            <div class="icon-box">
+                <div class="icon-circle"><img src="skroty.png"></div>
+                Skróty
+            </div>
+        </div>
+
+        <div class="info-card-group">
+            <div class="data-item"><span class="label">Seria i numer mDowodu</span><span class="value">EAFY 11470</span><div class="copy-btn">Kopiuj</div></div>
+            <div class="divider"></div>
+            <div class="data-item"><span class="label">Termin ważności</span><span class="value">10.01.2035</span></div>
+            <div class="divider"></div>
+            <div class="data-item"><span class="label">Imię ojca</span><span class="value">WOJCIECH</span></div>
+            <div class="divider"></div>
+            <div class="data-item"><span class="label">Imię matki</span><span class="value">KATARZYNA</span></div>
+        </div>
+
+        <div class="info-card-group" onclick="toggleExtra()" style="cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; font-size: 16px;">Twoje dodatkowe dane</span>
+                <svg id="chevron" class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+            <div id="extra-content">
+                <div class="data-item"><span class="label">Nazwisko rodowe</span><span class="value">Tarkowski</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Płeć</span><span class="value">Mężczyzna</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Nazwisko rodowe ojca</span><span class="value">Tarkowski</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Nazwisko rodowe matki</span><span class="value">Bednarska</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Miejsce urodzenia</span><span class="value">Warszawa</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Kraj urodzenia</span><span class="value">Polska</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Adres zameldowania na pobyt stały</span><span class="value">ul. Henryka Jordana 3<br>08-100 Siedlce</span></div>
+                <div class="divider"></div>
+                <div class="data-item"><span class="label">Data zameldowania na pobyt stały</span><span class="value">15.11.2018</span></div>
+            </div>
+        </div>
+
+        <div class="info-card-group" style="margin-bottom: 40px;">
+            <span class="label">Ostatnia aktualizacja</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                <span class="value">24.12.2024</span>
+                <button style="background: rgba(88, 165, 255, 0.2); color: var(--moby-blue); border: none; padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 14px;">Aktualizuj</button>
+            </div>
+        </div>
+
+        <nav class="tab-bar">
+            <a href="#" class="tab active"><img src="ikonadokumenty.png"><span>Dokumenty</span></a>
+            <a href="#" class="tab"><img src="ikonauslugi.png"><span>Usługi</span></a>
+            <a href="#" class="tab"><img src="ikonaqr.png"><span>Kod QR</span></a>
+            <a href="#" class="tab"><img src="ikonawiecej.png"><span>Więcej</span></a>
+        </nav>
+    </div>
+</div>
+
+<script>
+    function goTo(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+        document.getElementById(id).classList.add('active-screen');
+        window.scrollTo(0,0);
+    }
+    
+    function toggleExtra() {
+        const content = document.getElementById('extra-content');
+        const chevron = document.getElementById('chevron');
+        if (content.style.display === 'block') {
+            content.style.display = 'none';
+            chevron.classList.remove('rotated');
+        } else {
+            content.style.display = 'block';
+            chevron.classList.add('rotated');
+        }
+    }
+
+    function updateTime() {
+        const now = new Date();
+        const time = now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const date = now.toLocaleDateString('pl-PL');
+        document.getElementById('current-time').innerText = "Czas: " + time + " " + date;
+    }
+    setInterval(updateTime, 1000); updateTime();
+</script>
+</body>
+</html>
